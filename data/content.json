@@ -23,6 +23,17 @@
   },
   "works": [
     {
+      "id": "wmxqoo6wv",
+      "title": "المشجع الوفي",
+      "client": "لا تفوت اللحظة فريقك ينتظرك",
+      "cat": "restaurants",
+      "ratio": "16:9",
+      "desc": "إعلان كوميدي (41 ثانية) عن الطاقة الشمسية بعنوان «المشجع الوفي»",
+      "src": "videos/wmxqoo6wv.mov",
+      "preview": "videos/wmxqoo6wv-preview.mp4",
+      "poster": "posters/wmxqoo6wv.jpg"
+    },
+    {
       "id": "wmxqoknns",
       "title": "اتبع حلمك",
       "client": "لا تدع اي صوت يثني همتك",
