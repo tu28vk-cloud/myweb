@@ -94,5 +94,5 @@ body.adm::after{opacity:.04}
 #stHelp{margin-top:28px}
 .toast{position:fixed;bottom:24px;left:50%;transform:translate(-50%,20px);background:var(--ink);color:#111;padding:12px 20px;border-radius:999px;font-size:15px;opacity:0;pointer-events:none;transition:all .4s var(--ease);z-index:100;max-width:calc(100% - 32px)}
 .toast.on{opacity:1;transform:translate(-50%,0)}
-.keep{display:flex;align-items:center;gap:.6em;font-size:.9rem;color:var(--mute,#a39b8f);cursor:pointer}
-.keep input{width:1.1em;height:1.1em;accent-color:#e9b26a}
+.fgrid label.keep{display:flex;align-items:center;gap:10px;margin:0;cursor:pointer}
+.fgrid .keep input{width:18px;height:18px;min-height:0;padding:0;flex:none;accent-color:var(--gold)}
