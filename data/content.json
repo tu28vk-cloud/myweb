@@ -1,0 +1,186 @@
+{
+  "site": {
+    "brand": "MJ",
+    "tagline": "استوديو فيديو بالذكاء الاصطناعي",
+    "whatsapp": "9647760155166",
+    "instagram": "",
+    "email": "",
+    "showreel": {
+      "src": "",
+      "poster": ""
+    },
+    "city": "كربلاء، العراق",
+    "priceFrom": "25000",
+    "priceNote": "يشمل 3 تعديلات مجانية",
+    "goatcounter": ""
+  },
+  "cats": {
+    "all": "الكل",
+    "restaurants": "مطاعم",
+    "cafes": "كافيهات",
+    "companies": "شركات",
+    "products": "منتجات"
+  },
+  "works": [
+    {
+      "id": "ember-grill",
+      "title": "نار هادئة",
+      "client": "إعلان مطعم مشاوي",
+      "cat": "restaurants",
+      "ratio": "16:9",
+      "desc": "لقطات قريبة للّهب والدخان وتفاصيل التقديم، بإضاءة دافئة وإيقاع بطيء يفتح الشهية.",
+      "tones": [
+        "#2a0f06",
+        "#b4541f"
+      ],
+      "src": "",
+      "preview": "",
+      "poster": "",
+      "sample": true
+    },
+    {
+      "id": "morning-pour",
+      "title": "صبّة الصباح",
+      "client": "ريل كافيه مختص",
+      "cat": "cafes",
+      "ratio": "9:16",
+      "desc": "ريل عمودي لتحضير القهوة من الحبّة إلى الكوب، مصمم للإنستغرام والتيك توك.",
+      "tones": [
+        "#1c120c",
+        "#8a5a3a"
+      ],
+      "src": "",
+      "preview": "",
+      "poster": "",
+      "sample": true
+    },
+    {
+      "id": "glass-tower",
+      "title": "واجهة زجاجية",
+      "client": "فيديو تعريفي لشركة",
+      "cat": "companies",
+      "ratio": "16:9",
+      "desc": "جولة سينمائية في مقر افتراضي تعكس هوية الشركة وقيمها بلغة بصرية هادئة وواثقة.",
+      "tones": [
+        "#0c1418",
+        "#5d7c86"
+      ],
+      "src": "",
+      "preview": "",
+      "poster": "",
+      "sample": true
+    },
+    {
+      "id": "dessert-drop",
+      "title": "سقوط الشوكولاتة",
+      "client": "ريل حلويات",
+      "cat": "restaurants",
+      "ratio": "9:16",
+      "desc": "حركة بطيئة لصوص الشوكولاتة على طبق الحلى، بلقطة واحدة مستمرة.",
+      "tones": [
+        "#160a07",
+        "#6b3420"
+      ],
+      "src": "",
+      "preview": "",
+      "poster": "",
+      "sample": true
+    },
+    {
+      "id": "perfume-launch",
+      "title": "أثر العطر",
+      "client": "إطلاق منتج",
+      "cat": "products",
+      "ratio": "16:9",
+      "desc": "إطلاق عطر جديد بمشاهد سريالية من الحرير والضوء والماء.",
+      "tones": [
+        "#120d14",
+        "#8c6f9a"
+      ],
+      "src": "",
+      "preview": "",
+      "poster": "",
+      "sample": true
+    },
+    {
+      "id": "late-night",
+      "title": "آخر الليل",
+      "client": "إعلان كافيه",
+      "cat": "cafes",
+      "ratio": "16:9",
+      "desc": "أجواء الكافيه بعد الغروب: ضوء النيون، المطر على الزجاج، وأول رشفة.",
+      "tones": [
+        "#0a0e14",
+        "#3e5a7a"
+      ],
+      "src": "",
+      "preview": "",
+      "poster": "",
+      "sample": true
+    },
+    {
+      "id": "chef-hands",
+      "title": "يد الشيف",
+      "client": "ريل مطعم",
+      "cat": "restaurants",
+      "ratio": "9:16",
+      "desc": "تفاصيل يد الشيف وهو يرتب الطبق، بإضاءة جانبية درامية.",
+      "tones": [
+        "#140f0a",
+        "#a0773f"
+      ],
+      "src": "",
+      "preview": "",
+      "poster": "",
+      "sample": true
+    },
+    {
+      "id": "brand-film",
+      "title": "رحلة علامة",
+      "client": "فيلم قصير لشركة",
+      "cat": "companies",
+      "ratio": "16:9",
+      "desc": "قصة تأسيس الشركة بأسلوب الفيلم الوثائقي، من الفكرة إلى اليوم.",
+      "tones": [
+        "#0f0f0d",
+        "#6e6a58"
+      ],
+      "src": "",
+      "preview": "",
+      "poster": "",
+      "sample": true
+    },
+    {
+      "id": "watch-reveal",
+      "title": "لحظة الكشف",
+      "client": "ريل منتج",
+      "cat": "products",
+      "ratio": "9:16",
+      "desc": "كشف تدريجي لساعة فاخرة على خلفية سوداء ولمعان معدني.",
+      "tones": [
+        "#0b0b0c",
+        "#9a8a6c"
+      ],
+      "src": "",
+      "preview": "",
+      "poster": "",
+      "sample": true
+    },
+    {
+      "id": "terrace",
+      "title": "تراس على الغروب",
+      "client": "إعلان مطعم",
+      "cat": "restaurants",
+      "ratio": "16:9",
+      "desc": "طاولة على السطح، غروب ذهبي، ومدينة تضيء ببطء خلف الضيوف.",
+      "tones": [
+        "#1a0e08",
+        "#c27a3c"
+      ],
+      "src": "",
+      "preview": "",
+      "poster": "",
+      "sample": true
+    }
+  ]
+}

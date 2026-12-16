@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://api.github.com https://*.goatcounter.com; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="no-referrer">
+<title>لوحة التحكم</title>
+<meta name="claude:search" content="لوحة تحكم عربية داكنة لإدارة موقع عرض فيديوهات. يرفع صاحب الموقع الفيديوهات، يختار صورة الغلاف من لقطة في الفيديو، يرتب الأعمال ويعدلها ويحذفها، ويعدل بيانات التواصل، وكل شيء يُحفظ وينشر على GitHub. تشبه نظام إدارة محتوى بسيط.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0b0a09">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@200;300;400;600&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/admin.css">
+</head>
+<body class="adm">
+<header class="abar">
+  <a class="logo" href="index.html" target="_blank" rel="noopener"><svg class="mono" viewBox="0 0 80 80" aria-hidden="true"><defs><radialGradient id="glw1"><stop offset="0" stop-color="#ffe7b8" stop-opacity=".9"/><stop offset=".4" stop-color="#e9b26a" stop-opacity=".35"/><stop offset="1" stop-color="#e9b26a" stop-opacity="0"/></radialGradient></defs><path d="M20 56V24l16 21 16-21v30c0 7-4.5 11-11 11-5 0-8.5-3-9.6-7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle class="glow-s" cx="60" cy="24" r="13" fill="url(#glw1)"/><path class="star-s" d="M60 19.5l1.2 3.3 3.3 1.2-3.3 1.2-1.2 3.3-1.2-3.3-3.3-1.2 3.3-1.2z" fill="#fff1d6"/></svg><span id="brandName">MJ</span></a>
+  <span class="pill" id="conn"><i></i><span>غير متصل</span></span>
+  <div class="abar-end">
+    <a class="btn btn-line sm" href="index.html" target="_blank" rel="noopener">عرض الموقع</a>
+    <button class="btn btn-gold sm" id="saveBtn" type="button" disabled>حفظ ونشر</button>
+  </div>
+</header>
+
+<main class="awrap">
+  <section class="panel" id="connect" hidden>
+    <h1>ربط لوحة التحكم بـ GitHub</h1>
+    <p class="sub">المفتاح يبقى بمتصفحك فقط وما ينرسل لأي مكان غير GitHub. بدون «تذكّرني» ينمسح أول ما تسد الصفحة.</p>
+    <form id="connForm" class="fgrid">
+      <div><label for="cOwner">اسم حسابك على GitHub</label><input id="cOwner" required dir="ltr" autocomplete="username"></div>
+      <div><label for="cRepo">اسم المستودع (repo)</label><input id="cRepo" required dir="ltr"></div>
+      <div><label for="cBranch">الفرع</label><input id="cBranch" value="main" required dir="ltr"></div>
+      <div class="full"><label for="cToken">مفتاح الوصول (Token)</label><input id="cToken" type="password" required dir="ltr" autocomplete="off"></div>
+      <label class="full keep"><input type="checkbox" id="cKeep"> تذكّرني على هذا الجهاز (بس على جهازك الشخصي)</label>
+      <details class="full help">
+        <summary>شلون أطلع المفتاح؟</summary>
+        <ol>
+          <li>افتح <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">صفحة إنشاء مفتاح جديد</a> بـ GitHub.</li>
+          <li>اكتب أي اسم، وخلي مدة الصلاحية 90 يوم (لما تنتهي تسوي مفتاح جديد بنفس الخطوات).</li>
+          <li>من Repository access اختر Only select repositories واختار مستودع الموقع.</li>
+          <li>من Permissions ← Repository permissions خلي Contents على Read and write، ولا تعطي أي صلاحية ثانية.</li>
+          <li>اضغط Generate token وانسخ المفتاح والصقه هنا.</li>
+        </ol>
+      </details>
+      <div class="full row"><button class="btn btn-gold" type="submit">اتصال</button><span class="msg" id="connMsg" role="status"></span></div>
+    </form>
+  </section>
+
+  <nav class="tabs" role="tablist" aria-label="أقسام اللوحة">
+    <button role="tab" type="button" data-t="list" aria-selected="true">الأعمال <b id="count"></b></button>
+    <button role="tab" type="button" data-t="add" aria-selected="false">إضافة فيديو</button>
+    <button role="tab" type="button" data-t="stats" aria-selected="false">الإحصائيات</button>
+    <button role="tab" type="button" data-t="settings" aria-selected="false">الإعدادات</button>
+  </nav>
+
+  <section class="tab" id="t-list">
+    <p class="hint" id="demoHint" hidden>وضع التجربة: اللوحة غير متصلة بـ GitHub، فتكدر تتصفح بس ما يصير حفظ. <button class="link" type="button" id="showConn">اربطها الآن</button></p>
+    <ul class="wlist" id="wlist"></ul>
+  </section>
+
+  <section class="tab" id="t-add" hidden>
+    <div class="addgrid">
+      <div>
+        <label class="drop" id="drop" for="file">
+          <input type="file" id="file" accept="video/mp4,video/webm,video/quicktime">
+          <span class="drop-in">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0l-5 5m5-5l5 5M4 20h16"/></svg>
+            <b>اسحب الفيديو هنا أو اضغط للاختيار</b>
+            <span>MP4 بدقة 1080، ويفضّل أقل من 50MB</span>
+          </span>
+          <video id="pv" muted playsinline hidden></video>
+        </label>
+        <div class="frame-pick" id="framePick" hidden>
+          <label for="seek">اختر لقطة الغلاف</label>
+          <input type="range" id="seek" min="0" max="100" step="0.1" value="10">
+          <p class="meta" id="fileMeta"></p>
+        </div>
+      </div>
+      <form id="addForm" class="fgrid one">
+        <div><label for="aTitle">اسم العمل</label><input id="aTitle" required placeholder="مثال: نار هادئة"></div>
+        <div><label for="aClient">وصف قصير</label><input id="aClient" placeholder="مثال: إعلان مطعم مشاوي"></div>
+        <div><label for="aCat">التصنيف</label><select id="aCat"></select></div>
+        <div><label for="aRatio">الأبعاد</label><select id="aRatio"><option value="16:9">أفقي 16:9</option><option value="9:16">عمودي 9:16</option></select></div>
+        <div><label for="aDesc">تفاصيل العمل</label><textarea id="aDesc" rows="3" placeholder="جملتين عن الفكرة والأجواء"></textarea></div>
+        <label class="check" id="dropSamplesWrap"><input type="checkbox" id="dropSamples" checked> احذف الأعمال التجريبية من الموقع</label>
+        <button class="btn btn-gold" type="submit" id="upBtn">رفع ونشر</button>
+        <div class="prog" id="prog" hidden><div id="progBar"></div></div>
+        <p class="msg" id="addMsg" role="status"></p>
+      </form>
+    </div>
+  </section>
+
+  <section class="tab" id="t-stats" hidden>
+    <div class="stats" id="statsBox">
+      <div class="kpis">
+        <div><span>زيارات الموقع</span><b id="stTotal">—</b></div>
+        <div><span>ضغطات واتساب</span><b id="stWa">—</b></div>
+        <div><span>مشاهدات الفيديوهات</span><b id="stVid">—</b></div>
+      </div>
+      <h3 class="st-h">أكثر الأعمال مشاهدة</h3>
+      <ol class="bars" id="stBars"></ol>
+      <p class="msg" id="stMsg" role="status"></p>
+      <div class="row"><button class="btn btn-line sm" type="button" id="stRefresh">تحديث الأرقام</button><a class="btn btn-line sm" id="stDash" href="#" target="_blank" rel="noopener" hidden>فتح لوحة الإحصائيات الكاملة</a></div>
+    </div>
+    <details class="help" id="stHelp">
+      <summary>تفعيل الإحصائيات (مرة وحدة)</summary>
+      <ol>
+        <li>سوّي حساب مجاني بـ <a href="https://www.goatcounter.com/signup" target="_blank" rel="noopener">GoatCounter</a> واختار اسم قصير للموقع (مثلاً mjstudio).</li>
+        <li>من إعدادات GoatCounter ← Settings فعّل خيار Allow adding visitor counts on your website.</li>
+        <li>اكتب نفس الاسم بتبويب الإعدادات هنا بخانة "رمز الإحصائيات"، واضغط حفظ ونشر.</li>
+      </ol>
+      <p>الإحصائيات ما تستخدم كوكيز ولا تجمع معلومات شخصية عن الزوار.</p>
+    </details>
+  </section>
+
+  <section class="tab" id="t-settings" hidden>
+    <form id="setForm" class="fgrid">
+      <div><label for="sBrand">اسم البراند</label><input id="sBrand"></div>
+      <div><label for="sTag">السطر التعريفي</label><input id="sTag"></div>
+      <div><label for="sWa">رقم الواتساب</label><input id="sWa" dir="ltr" inputmode="numeric" placeholder="07XXXXXXXXX"></div>
+      <div><label for="sIg">رابط الإنستغرام</label><input id="sIg" dir="ltr" placeholder="https://instagram.com/..."></div>
+      <div><label for="sMail">البريد الإلكتروني</label><input id="sMail" dir="ltr" type="email"></div>
+      <div><label for="sPrice">السعر يبدأ من (دينار)</label><input id="sPrice" dir="ltr" inputmode="numeric" placeholder="25000"></div>
+      <div><label for="sPriceNote">شنو يشمل السعر (سطر قصير)</label><input id="sPriceNote" placeholder="يشمل 3 تعديلات مجانية"></div>
+      <div><label for="sGc">رمز الإحصائيات (GoatCounter)</label><input id="sGc" dir="ltr" placeholder="mjstudio"></div>
+      <div><label for="sCity">المدينة / العنوان</label><input id="sCity" placeholder="مثال: بغداد، العراق"></div>
+      <div class="full row"><button class="btn btn-line" type="button" id="logout">فصل هذا الجهاز</button></div>
+    </form>
+  </section>
+</main>
+
+<dialog class="edit" id="edit" aria-labelledby="eT">
+  <form id="editForm" class="fgrid one" method="dialog">
+    <h2 id="eT">تعديل العمل</h2>
+    <div><label for="eTitle">اسم العمل</label><input id="eTitle" required></div>
+    <div><label for="eClient">وصف قصير</label><input id="eClient"></div>
+    <div><label for="eCat">التصنيف</label><select id="eCat"></select></div>
+    <div><label for="eRatio">الأبعاد</label><select id="eRatio"><option value="16:9">أفقي 16:9</option><option value="9:16">عمودي 9:16</option></select></div>
+    <div><label for="eDesc">تفاصيل العمل</label><textarea id="eDesc" rows="3"></textarea></div>
+    <div class="emedia">
+      <div class="ethumb" id="eThumb"><video id="eV" muted playsinline preload="metadata" hidden></video></div>
+      <div class="eopts">
+        <label class="btn btn-line sm filebtn">صورة غلاف جديدة<input type="file" id="ePoster" accept="image/jpeg,image/png,image/webp"></label>
+        <button class="btn btn-line sm" type="button" id="eFrameBtn">لقطة من الفيديو</button>
+        <label class="btn btn-line sm filebtn">استبدال الفيديو<input type="file" id="eVideo" accept="video/mp4,video/webm,video/quicktime"></label>
+        <input type="range" id="eSeek" min="0" max="10" step="0.1" value="1" hidden aria-label="اختيار اللقطة">
+        <p class="meta" id="eNote"></p>
+      </div>
+    </div>
+    <div class="row"><button class="btn btn-gold" value="ok" type="submit">تم</button><button class="btn btn-line" value="cancel" type="submit" formnovalidate>إلغاء</button></div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="assets/admin.js"></script>
+</body>
+</html>
