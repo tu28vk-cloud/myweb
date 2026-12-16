@@ -23,10 +23,21 @@
   },
   "works": [
     {
+      "id": "wmxqor62d",
+      "title": "الكسلان الجائع",
+      "client": "موعد غرامي بطيء",
+      "cat": "restaurants",
+      "ratio": "16:9",
+      "desc": "إعلان كوميدي (38 ثانية) لمطعم Food Fort بعنوان «الكسلان الجائع»",
+      "src": "videos/wmxqor62d.mov",
+      "preview": "videos/wmxqor62d-preview.mp4",
+      "poster": "posters/wmxqor62d.jpg"
+    },
+    {
       "id": "wmxqoo6wv",
       "title": "المشجع الوفي",
       "client": "لا تفوت اللحظة فريقك ينتظرك",
-      "cat": "restaurants",
+      "cat": "companies",
       "ratio": "16:9",
       "desc": "إعلان كوميدي (41 ثانية) عن الطاقة الشمسية بعنوان «المشجع الوفي»",
       "src": "videos/wmxqoo6wv.mov",
