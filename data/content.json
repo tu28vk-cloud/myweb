@@ -6,8 +6,8 @@
     "instagram": "",
     "email": "",
     "showreel": {
-      "src": "videos/wmxqobqnh.mov",
-      "poster": "posters/wmxqobqnh.jpg"
+      "src": "videos/wmxqoe1dk.mov",
+      "poster": "posters/wmxqoe1dk.jpg"
     },
     "city": "كربلاء، العراق",
     "priceFrom": "25000",
@@ -23,15 +23,15 @@
   },
   "works": [
     {
-      "id": "wmxqobqnh",
+      "id": "wmxqoe1dk",
       "title": "الشريك المثالي",
       "client": "فود فورت افضل شريك",
       "cat": "restaurants",
       "ratio": "16:9",
       "desc": "إعلان كوميدي قصير (20 ثانية) لمطعم Food Fort بعنوان «الشريك المثالي»",
-      "src": "videos/wmxqobqnh.mov",
-      "preview": "videos/wmxqobqnh-preview.mp4",
-      "poster": "posters/wmxqobqnh.jpg"
+      "src": "videos/wmxqoe1dk.mov",
+      "preview": "videos/wmxqoe1dk-preview.mp4",
+      "poster": "posters/wmxqoe1dk.jpg"
     }
   ]
 }
