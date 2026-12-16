@@ -23,6 +23,17 @@
   },
   "works": [
     {
+      "id": "wmxqoh88u",
+      "title": "عملية خطيرة",
+      "client": "التزم الصمت اذا كنت تستطيع",
+      "cat": "restaurants",
+      "ratio": "16:9",
+      "desc": "إعلان كوميدي (30 ثانية) لمطعم Food Fort بعنوان «عملية خطيرة».",
+      "src": "videos/wmxqoh88u.mov",
+      "preview": "videos/wmxqoh88u-preview.mp4",
+      "poster": "posters/wmxqoh88u.jpg"
+    },
+    {
       "id": "wmxqoe1dk",
       "title": "الشريك المثالي",
       "client": "فود فورت افضل شريك",
