@@ -23,6 +23,17 @@
   },
   "works": [
     {
+      "id": "wmxqoknns",
+      "title": "اتبع حلمك",
+      "client": "لا تدع اي صوت يثني همتك",
+      "cat": "products",
+      "ratio": "16:9",
+      "desc": "إعلان مؤثر (39 ثانية) لسماعات رأس بعنوان «اتبع حلمك»",
+      "src": "videos/wmxqoknns.mov",
+      "preview": "videos/wmxqoknns-preview.mp4",
+      "poster": "posters/wmxqoknns.jpg"
+    },
+    {
       "id": "wmxqoh88u",
       "title": "عملية خطيرة",
       "client": "التزم الصمت اذا كنت تستطيع",
