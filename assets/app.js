@@ -92,13 +92,18 @@
   addEventListener("scroll", onScroll, { passive: true }); onScroll();
 
   /* hero showreel */
-  if (S.showreel?.src && !lite) {
+  // phones get the light ~1MB preview of the same work, so the background still moves without the full file
+  const reelSrc = !S.showreel?.src ? "" : !lite ? S.showreel.src : slow ? "" : (W.find(w => w.src === S.showreel.src)?.preview || "");
+  if (reelSrc) {
     const v = document.createElement("video");
     Object.assign(v, { muted: true, loop: true, playsInline: true, autoplay: !calm, preload: "auto" });
     v.setAttribute("muted", ""); v.setAttribute("playsinline", "");
     if (S.showreel.poster) v.poster = S.showreel.poster;
-    v.src = S.showreel.src;
+    v.src = reelSrc;
     $("#heroMedia").prepend(v);
+  } else if (S.showreel?.poster) {
+    const im = new Image(); im.className = "reel-still"; im.alt = ""; im.decoding = "async"; im.src = S.showreel.poster;
+    $("#heroMedia").prepend(im);
   }
 
   window.__works = W; dispatchEvent(new Event("works-ready"));
