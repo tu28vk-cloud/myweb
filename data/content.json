@@ -23,6 +23,17 @@
   },
   "works": [
     {
+      "id": "wmxrn6e9n",
+      "title": "الوحش الغاضب",
+      "client": "قهوه تطفي الغضبان",
+      "cat": "restaurants",
+      "ratio": "16:9",
+      "desc": "",
+      "src": "videos/wmxrn6e9n.mp4",
+      "preview": "videos/wmxrn6e9n-preview.mp4",
+      "poster": "posters/wmxrn6e9n.jpg"
+    },
+    {
       "id": "wmxqor62d",
       "title": "الكسلان الجائع",
       "client": "موعد غرامي بطيء",
