@@ -146,7 +146,7 @@
   $("#ePoster").onchange = e => { const f = e.target.files[0]; if (!f) return; eNew.poster = f; $("#eThumb").style.backgroundImage = `url("${URL.createObjectURL(f)}")`; eV.hidden = true; $("#eNote").textContent = "غلاف جديد جاهز"; };
   $("#eVideo").onchange = e => {
     const f = e.target.files[0]; if (!f) return;
-    if (f.size > 95 * 1048576) { $("#eNote").textContent = "الفيديو أكبر من 95MB"; return; }
+    if (f.size > 400 * 1048576) { $("#eNote").textContent = "الفيديو أكبر من 400 ميغا"; return; }
     eNew.video = f; eV.src = URL.createObjectURL(f); eV.hidden = false; $("#eFrameBtn").disabled = false;
     eV.onloadedmetadata = () => { $("#eSeek").max = eV.duration.toFixed(1); $("#eSeek").value = Math.min(1, eV.duration / 3).toFixed(1); eV.currentTime = +$("#eSeek").value; $("#eSeek").hidden = false; $("#eRatio").value = eV.videoHeight > eV.videoWidth ? "9:16" : "16:9"; };
     $("#eNote").textContent = "فيديو جديد جاهز، وتكدر تختار لقطة الغلاف منه";
@@ -168,8 +168,9 @@
     try {
       $("#saveBtn").disabled = true;
       if (eNew.video) {
-        const ext = (eNew.video.name.match(/\.(mp4|webm|mov)$/i)?.[1] || "mp4").toLowerCase(), vPath = `videos/${base}-${stamp}.${ext}`;
-        const sha = await blobUpload(await fileB64(eNew.video), p => toast(`جاري رفع الفيديو… ${Math.round(p * 100)}%`, 60000));
+        const up = await shrink(eNew.video, (p, n) => toast(`الفيديو كبير، جاري ضغطه${n > 1 ? " (مرة ثانية)" : ""}… ${Math.round(p * 100)}%`, 60000));
+        const vPath = `videos/${base}-${stamp}.${up.ext}`;
+        const sha = await blobUpload(await fileB64(up.blob), p => toast(`جاري رفع الفيديو… ${Math.round(p * 100)}%`, 60000));
         if (w.src && !/^https?:/.test(w.src)) pendingDel.push(w.src);
         if (data.site.showreel?.src === w.src) data.site.showreel.src = vPath;
         w.src = vPath; pendingFiles.push({ path: vPath, sha });
@@ -225,7 +226,7 @@
       $("#seek").max = pv.duration.toFixed(1); $("#seek").value = Math.min(1, pv.duration / 3).toFixed(1);
       pv.currentTime = +$("#seek").value;
       const mb = f.size / 1048576;
-      $("#fileMeta").textContent = `${pv.videoWidth}×${pv.videoHeight} · ${pv.duration.toFixed(1)} ثانية · ${mb.toFixed(1)}MB${mb > 95 ? " · كبير جداً، لازم يكون أقل من 95MB" : mb > 50 ? " · كبير شوية، يفضل تضغطه" : ""}`;
+      $("#fileMeta").textContent = `${pv.videoWidth}×${pv.videoHeight} · ${pv.duration.toFixed(1)} ثانية · ${mb.toFixed(1)}MB${mb > 400 ? " · كبير جداً" : mb > 28 ? " · راح ينضغط تلقائياً قبل الرفع" : ""}`;
       $("#framePick").hidden = false;
       if (!$("#aTitle").value) $("#aTitle").value = f.name.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " ");
     };
@@ -243,6 +244,39 @@
     c.toBlob(ok, "image/jpeg", .84);
   });
   const grabPoster = () => grabFrom(pv);
+  /* GitHub refuses big files sent from the browser, so a video over ~28MB is re-encoded here first (real time, keeps sound) */
+  const MAXB = 28 * 1048576;
+  const shrink = async (file, onProg) => {
+    if (file.size <= MAXB) return { blob: file, ext: (file.name.match(/\.(mp4|webm|mov)$/i)?.[1] || "mp4").toLowerCase() };
+    const type = ["video/mp4;codecs=avc1,mp4a.40.2", "video/mp4;codecs=avc1", "video/mp4", "video/webm;codecs=vp9,opus", "video/webm"].find(t => window.MediaRecorder && MediaRecorder.isTypeSupported(t));
+    const url = URL.createObjectURL(file);
+    const open = async () => {
+      const v = document.createElement("video"); v.playsInline = true; v.preload = "auto"; v.src = url; v.volume = 0.0001;
+      await new Promise((ok, no) => { v.onloadedmetadata = ok; v.onerror = () => no(new Error("ما گدرت أقرا الفيديو")); });
+      return v;
+    };
+    try {
+      const dur = (await open()).duration || 0;
+      if (!type || !HTMLMediaElement.prototype.captureStream || !dur) throw new Error("الفيديو أكبر من 28 ميغا، وهذا المتصفح ما يگدر يضغطه. جرب Chrome أو Edge.");
+      let bps = Math.min(9e6, Math.floor(MAXB * 8 * 0.9 / dur) - 160000);
+      if (bps < 2.2e6) throw new Error("الفيديو طويل وحجمه كبير. خلي الفيديو أقصر من دقيقة ونص، أو اضغطه قبل الرفع.");
+      const pass = async n => {
+        const v = await open(), st = v.captureStream(), parts = [];
+        const rec = new MediaRecorder(st, { mimeType: type, videoBitsPerSecond: bps, audioBitsPerSecond: 160000 });
+        rec.ondataavailable = e => e.data.size && parts.push(e.data);
+        const stopped = new Promise(r => rec.onstop = r);
+        await v.play(); rec.start(1000);
+        await new Promise(done => { const t = setInterval(() => { onProg?.(Math.min(1, v.currentTime / dur), n); if (v.ended || v.currentTime >= dur - 0.05) { clearInterval(t); done(); } }, 100); });
+        if (rec.state !== "inactive") rec.stop();
+        await stopped; v.pause(); v.removeAttribute("src"); v.load();
+        return new Blob(parts, { type: type.split(";")[0] });
+      };
+      let blob = await pass(1);
+      if (blob.size > MAXB * 1.15) { bps = Math.max(1.5e6, Math.floor(bps * MAXB / blob.size * 0.85)); blob = await pass(2); }
+      if (blob.size > 32 * 1048576) throw new Error("ما گدرت أصغّر الفيديو كفاية. خليه أقصر وجرب.");
+      return { blob, ext: type.includes("mp4") ? "mp4" : "webm" };
+    } finally { URL.revokeObjectURL(url); }
+  };
   /* light preview clip (about 5 seconds, 720p, no sound) recorded in the browser, so cards load fast on phones */
   const makePreview = async v => {
     if (!window.MediaRecorder || !v.videoWidth) return null;
@@ -266,17 +300,17 @@
     msg.classList.remove("err");
     if (!online) { msg.textContent = "لازم تربط اللوحة بـ GitHub أولاً."; msg.classList.add("err"); $("#connect").hidden = false; return; }
     if (!file) { msg.textContent = "اختار فيديو أولاً."; msg.classList.add("err"); return; }
-    if (file.size > 95 * 1048576) { msg.textContent = "الفيديو أكبر من 95MB. اضغطه وحاول مرة ثانية."; msg.classList.add("err"); return; }
+    if (file.size > 400 * 1048576) { msg.textContent = "الفيديو كلش كبير (أكثر من 400 ميغا). صدّره بحجم أصغر وجرب."; msg.classList.add("err"); return; }
     btn.disabled = true; $("#prog").hidden = false; bar.style.width = "2%";
     try {
       const id = "w" + Date.now().toString(36);
-      const ext = (file.name.match(/\.(mp4|webm|mov)$/i)?.[1] || "mp4").toLowerCase();
-      const vPath = `videos/${id}.${ext}`, pPath = `posters/${id}.jpg`;
       msg.textContent = "جاري تجهيز الملف…";
       const poster = await grabPoster();
-      const vB64 = await fileB64(file);
+      const up = await shrink(file, (p, n) => { bar.style.width = `${2 + p * 30}%`; msg.textContent = `الفيديو كبير، جاري ضغطه${n > 1 ? " (مرة ثانية)" : ""}… ${Math.round(p * 100)}% · خلي الصفحة مفتوحة`; });
+      const vPath = `videos/${id}.${up.ext}`, pPath = `posters/${id}.jpg`;
+      const vB64 = await fileB64(up.blob);
       msg.textContent = "جاري رفع الفيديو…";
-      const vSha = await blobUpload(vB64, p => { bar.style.width = `${5 + p * 85}%`; msg.textContent = `جاري رفع الفيديو… ${Math.round(p * 100)}%`; });
+      const vSha = await blobUpload(vB64, p => { bar.style.width = `${32 + p * 58}%`; msg.textContent = `جاري رفع الفيديو… ${Math.round(p * 100)}%`; });
       const pSha = await blobUpload(await fileB64(poster));
       bar.style.width = "91%"; msg.textContent = "جاري تجهيز نسخة المعاينة الخفيفة…";
       let prePath = "", preSha = "";
