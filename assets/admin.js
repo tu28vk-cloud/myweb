@@ -173,7 +173,7 @@
         const sha = await blobUpload(await fileB64(up.blob), p => toast(`جاري رفع الفيديو… ${Math.round(p * 100)}%`, 60000));
         if (w.src && !/^https?:/.test(w.src)) pendingDel.push(w.src);
         if (data.site.showreel?.src === w.src) data.site.showreel.src = vPath;
-        w.src = vPath; pendingFiles.push({ path: vPath, sha });
+        w.src = vPath; pendingFiles.push({ path: vPath, sha }); if (eV.videoWidth) w.ratio = eV.videoHeight > eV.videoWidth ? "9:16" : "16:9";
         toast("جاري تجهيز نسخة المعاينة الخفيفة…", 60000);
         const pre = await makePreview(eV);
         if (pre) { const pPath = `videos/${base}-${stamp}-preview.${pre.ext}`; pendingFiles.push({ path: pPath, sha: await blobUpload(await fileB64(pre.blob)) }); if (w.preview) pendingDel.push(w.preview); w.preview = pPath; }
@@ -226,7 +226,7 @@
       $("#seek").max = pv.duration.toFixed(1); $("#seek").value = Math.min(1, pv.duration / 3).toFixed(1);
       pv.currentTime = +$("#seek").value;
       const mb = f.size / 1048576;
-      $("#fileMeta").textContent = `${pv.videoWidth}×${pv.videoHeight} · ${pv.duration.toFixed(1)} ثانية · ${mb.toFixed(1)}MB${mb > 400 ? " · كبير جداً" : mb > 28 ? " · راح ينضغط تلقائياً قبل الرفع" : ""}`;
+      $("#fileMeta").textContent = `${pv.videoWidth}×${pv.videoHeight} · ${pv.duration.toFixed(1)} ثانية · ${mb.toFixed(1)}MB${mb > 400 ? " · كبير جداً" : mb > 34 ? " · راح ينضغط تلقائياً قبل الرفع" : ""}`;
       $("#framePick").hidden = false;
       if (!$("#aTitle").value) $("#aTitle").value = f.name.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " ");
     };
@@ -244,10 +244,10 @@
     c.toBlob(ok, "image/jpeg", .84);
   });
   const grabPoster = () => grabFrom(pv);
-  /* GitHub refuses big files sent from the browser, so a video over ~28MB is re-encoded here first (real time, keeps sound) */
-  const MAXB = 28 * 1048576;
+  /* GitHub refuses big files sent from the browser (37MB went through, 52MB did not), so a video over 34MB is re-encoded here first (real time, keeps sound) */
+  const MAXB = 34 * 1048576;
   const shrink = async (file, onProg) => {
-    if (file.size <= MAXB) return { blob: file, ext: (file.name.match(/\.(mp4|webm|mov)$/i)?.[1] || "mp4").toLowerCase() };
+    if (file.size <= MAXB) return { blob: file, ext: /\.webm$/i.test(file.name) ? "webm" : "mp4" }; // .mov (H.264) is served as .mp4 so every browser plays it
     const type = ["video/mp4;codecs=avc1,mp4a.40.2", "video/mp4;codecs=avc1", "video/mp4", "video/webm;codecs=vp9,opus", "video/webm"].find(t => window.MediaRecorder && MediaRecorder.isTypeSupported(t));
     const url = URL.createObjectURL(file);
     const open = async () => {
@@ -257,7 +257,7 @@
     };
     try {
       const dur = (await open()).duration || 0;
-      if (!type || !HTMLMediaElement.prototype.captureStream || !dur) throw new Error("الفيديو أكبر من 28 ميغا، وهذا المتصفح ما يگدر يضغطه. جرب Chrome أو Edge.");
+      if (!type || !HTMLMediaElement.prototype.captureStream || !dur) throw new Error("الفيديو أكبر من 34 ميغا، وهذا المتصفح ما يگدر يضغطه. جرب Chrome أو Edge.");
       let bps = Math.min(9e6, Math.floor(MAXB * 8 * 0.9 / dur) - 160000);
       if (bps < 2.2e6) throw new Error("الفيديو طويل وحجمه كبير. خلي الفيديو أقصر من دقيقة ونص، أو اضغطه قبل الرفع.");
       const pass = async n => {
@@ -273,7 +273,7 @@
       };
       let blob = await pass(1);
       if (blob.size > MAXB * 1.15) { bps = Math.max(1.5e6, Math.floor(bps * MAXB / blob.size * 0.85)); blob = await pass(2); }
-      if (blob.size > 32 * 1048576) throw new Error("ما گدرت أصغّر الفيديو كفاية. خليه أقصر وجرب.");
+      if (blob.size > 38 * 1048576) throw new Error("ما گدرت أصغّر الفيديو كفاية. خليه أقصر وجرب.");
       return { blob, ext: type.includes("mp4") ? "mp4" : "webm" };
     } finally { URL.revokeObjectURL(url); }
   };
@@ -316,7 +316,7 @@
       let prePath = "", preSha = "";
       try { const pre = await makePreview(pv); if (pre) { prePath = `videos/${id}-preview.${pre.ext}`; preSha = await blobUpload(await fileB64(pre.blob)); } } catch (er) { console.warn("preview skipped", er); }
       bar.style.width = "95%"; msg.textContent = "جاري النشر…";
-      const item = { id, title: $("#aTitle").value.trim(), client: $("#aClient").value.trim(), cat: $("#aCat").value, ratio: $("#aRatio").value, desc: $("#aDesc").value.trim(), src: vPath, preview: prePath, poster: pPath };
+      const item = { id, title: $("#aTitle").value.trim(), client: $("#aClient").value.trim(), cat: $("#aCat").value, ratio: pv.videoWidth ? (pv.videoHeight > pv.videoWidth ? "9:16" : "16:9") : $("#aRatio").value, desc: $("#aDesc").value.trim(), src: vPath, preview: prePath, poster: pPath };
       if ($("#dropSamples").checked) data.works = data.works.filter(w => !w.sample);
       data.works.unshift(item);
       if (!data.site.showreel?.src && item.ratio === "16:9") data.site.showreel = { src: vPath, poster: pPath };
