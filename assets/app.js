@@ -340,17 +340,6 @@
     }, { passive: true });
   }
 
-  /* contact form → WhatsApp */
-  $("#form").addEventListener("submit", e => {
-    e.preventDefault();
-    const f = e.target, out = $("#formOut");
-    const name = f.name.value.trim(), biz = f.biz.value.trim();
-    if (!name || !biz) { out.textContent = "اكتب اسمك واسم المشروع حتى نكمل."; (name ? f.biz : f.name).focus(); return; }
-    const url = wa(`مرحبا، اسمي ${name}\nالمشروع: ${biz} (${f.type.value})\n${f.msg.value.trim()}`);
-    out.innerHTML = `جاهزة. إذا ما انفتح واتساب تلقائياً <a href="${esc(url)}" target="_blank" rel="noopener">اضغط هنا</a>.`;
-    const a = document.createElement("a"); a.href = url; a.target = "_blank"; a.rel = "noopener"; a.click();
-  });
-
   /* reveal on scroll */
   $$(".sec-head h2, .sec-head .sub, .contact-in > *, .info").forEach(e => e.classList.add("rv"));
   $$(".svc li, .steps li").forEach(e => e.classList.add("rv"));
