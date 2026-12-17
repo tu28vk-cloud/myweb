@@ -249,6 +249,7 @@ p{margin:0}
 .price-note{display:inline-flex;align-items:center;gap:10px;font-size:15px;color:var(--ink);padding:8px 16px;border:1px solid rgba(210,185,142,.35);border-radius:999px;background:rgba(0,0,0,.25)}
 .price-note::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--gold);box-shadow:0 0 10px 2px rgba(255,214,150,.55)}
 .price-note[hidden]{display:none}
+@media(max-width:760px){.price{flex-direction:column;align-items:center;text-align:center;gap:14px}.price .btn{margin-inline-start:0;margin-top:8px}}
 .copied{font-size:14px;color:var(--gold);min-width:0}
 a.arrow{color:var(--ink)}
 
