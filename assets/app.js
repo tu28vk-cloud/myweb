@@ -176,7 +176,7 @@
     }
   };
   const drawLine = () => {
-    const r = tl.getBoundingClientRect(), tip = innerHeight * 0.58;
+    const small = innerWidth < 760, r = tl.getBoundingClientRect(), tip = innerHeight * (small ? 0.84 : 0.58);
     const p = calm ? 1 : Math.min(1, Math.max(0, (tip - r.top) / r.height));
     const y = p * r.height;
     fill.style.transform = `scaleY(${p})`;
@@ -193,7 +193,7 @@
     if (p >= 0.995 && !boomed && !calm) explode();
     if (p < 0.9 && boomed) { boomed = false; boom.classList.remove("go"); }
     lastY = y; lastT = now;
-    items.forEach(it => it.classList.toggle("in", calm || it.offsetTop + it.offsetHeight * 0.42 < y));
+    items.forEach(it => it.classList.toggle("in", calm || it.offsetTop + it.offsetHeight * (small ? 0.12 : 0.42) < y));
   };
   addEventListener("scroll", drawLine, { passive: true }); addEventListener("resize", drawLine); drawLine();
   setInterval(() => { if (met.classList.contains("on") && !document.hidden) { const y = lastY || 0; spark(met.offsetLeft, y, 0); if (Math.random() < .5) spark(met.offsetLeft, y, 0); } }, 70);
